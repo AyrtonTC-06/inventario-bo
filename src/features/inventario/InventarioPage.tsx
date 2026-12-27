@@ -14,6 +14,7 @@ import { Accion } from "../../shared/ui/Boton";
 import { Campo } from "../../shared/ui/Campo";
 import { Cargando } from "../../shared/ui/Cargando";
 import { Insignia } from "../../shared/ui/Insignia";
+import { NivelStock } from "../../shared/ui/NivelStock";
 import { Paginacion } from "../../shared/ui/Paginacion";
 import { Vacio } from "../../shared/ui/Vacio";
 import { useToast } from "../../shared/ui/Toasts";
@@ -76,7 +77,7 @@ export default function InventarioPage() {
                     {datos.items.map((i) => (
                       <tr key={i.id}>
                         <td><strong>{catalogo.nombreDe(i.productoId)}</strong><br /><small className="texto-2">{catalogo.skuDe(i.productoId)}</small></td>
-                        <td className="num">{i.cantidad}</td>
+                        <td className="num"><span className="celda-stock"><NivelStock cantidad={i.cantidad} minimo={i.stockMinimo} />{i.cantidad}</span></td>
                         <td className="num">{i.stockMinimo}</td>
                         <td>
                           {i.cantidad === 0 ? <Insignia tono="error">Agotado</Insignia>

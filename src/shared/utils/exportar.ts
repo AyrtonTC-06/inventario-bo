@@ -22,8 +22,8 @@ export interface DatosExportacion<T> {
 }
 
 type Rgb = [number, number, number];
-const AZUL: Rgb = [67, 97, 238];
-const MARINO: Rgb = [20, 29, 51];
+const AZUL: Rgb = [15, 107, 98];
+const MARINO: Rgb = [59, 36, 22];
 const ESPACIOS_FINOS = new RegExp("[\u202f\u2009]", "g");
 const NUMERICOS: TipoColumna[] = ["numero", "moneda", "porcentaje"];
 
@@ -92,9 +92,9 @@ export async function exportarPdf<T>({ titulo, archivo, columnas, filas, filtros
     // Las fuentes estándar del PDF no tienen espacios finos (U+202F/U+2009) que a veces usa Intl
     body: filas.map((f) => columnas.map((c) => textoDe(c, f).replace(ESPACIOS_FINOS, " "))),
     margin: { left: 12, right: 12 },
-    styles: { font: "helvetica", fontSize: 8.5, cellPadding: 2.4, textColor: [24, 33, 58], lineColor: [227, 231, 239], lineWidth: 0.1 },
+    styles: { font: "helvetica", fontSize: 8.5, cellPadding: 2.4, textColor: [35, 26, 20], lineColor: [230, 226, 219], lineWidth: 0.1 },
     headStyles: { fillColor: AZUL, textColor: 255, fontStyle: "bold" },
-    alternateRowStyles: { fillColor: [247, 248, 252] },
+    alternateRowStyles: { fillColor: [250, 247, 242] },
     columnStyles: Object.fromEntries(columnas.map((c, i) => [i, c.tipo && NUMERICOS.includes(c.tipo) ? { halign: "right" as const } : {}])),
     didDrawPage: () => {
       const alto = doc.internal.pageSize.getHeight();
@@ -121,19 +121,19 @@ export async function exportarExcel<T>({ titulo, archivo, columnas, filas, filtr
   const celdaTitulo = hoja.getCell(1, 1);
   celdaTitulo.value = titulo;
   celdaTitulo.font = { bold: true, size: 15, color: { argb: "FFFFFFFF" } };
-  celdaTitulo.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF141D33" } };
+  celdaTitulo.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF3B2416" } };
   hoja.getRow(1).height = 26;
   hoja.mergeCells(2, 1, 2, columnas.length);
   const celdaSubtitulo = hoja.getCell(2, 1);
   celdaSubtitulo.value = `${NOMBRE_TIENDA} · Generado: ${ahora()} · ${filas.length} registro(s)${filtros ? ` · Filtros: ${filtros}` : ""}`;
-  celdaSubtitulo.font = { size: 9, color: { argb: "FF64708A" } };
+  celdaSubtitulo.font = { size: 9, color: { argb: "FF63584E" } };
 
   const encabezado = hoja.getRow(4);
   columnas.forEach((c, i) => {
     const celda = encabezado.getCell(i + 1);
     celda.value = c.titulo;
     celda.font = { bold: true, color: { argb: "FFFFFFFF" } };
-    celda.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF4361EE" } };
+    celda.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F6B62" } };
     celda.alignment = { vertical: "middle" };
   });
   encabezado.height = 20;
@@ -150,7 +150,7 @@ export async function exportarExcel<T>({ titulo, archivo, columnas, filas, filtr
       else celda.value = String(crudo);
       const formato = c.tipo ? FORMATO_EXCEL[c.tipo] : undefined;
       if (formato) celda.numFmt = formato;
-      if (n % 2) celda.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF7F8FC" } };
+      if (n % 2) celda.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFAF7F2" } };
     });
   });
 

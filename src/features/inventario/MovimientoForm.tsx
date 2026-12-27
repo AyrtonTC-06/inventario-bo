@@ -5,6 +5,7 @@ import { BuscadorProducto } from "./BuscadorProducto";
 import type { Producto } from "../productos/productosApi";
 import { ApiError } from "../../shared/api/httpClient";
 import { useFormulario } from "../../shared/hooks/useFormulario";
+import { CajaMovimiento } from "../../shared/ilustraciones/Pequenas";
 import { Pestanas } from "../../shared/ui/Pestanas";
 import { Boton } from "../../shared/ui/Boton";
 import { Campo } from "../../shared/ui/Campo";
@@ -51,6 +52,7 @@ export function MovimientoForm({ onRegistrado }: { onRegistrado: () => void }) {
         { valor: "ENTRADA", etiqueta: "Entrada", icono: PackagePlus },
         { valor: "SALIDA", etiqueta: "Salida", icono: PackageMinus },
       ]} />
+      <CajaMovimiento tipo={tipo} />
       <form className="pila" onSubmit={registrar}>
         <BuscadorProducto seleccionado={producto} onElegir={setProducto} />
         <Campo etiqueta="Cantidad" type="number" min="1" value={v.cantidad} onChange={f.cambiar("cantidad")} error={f.errorDe("cantidad")} required />

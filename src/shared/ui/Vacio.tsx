@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { Inbox } from "lucide-react";
+import { CajaVacia } from "../ilustraciones/Pequenas";
 
 export function Vacio({ children = "No hay registros." }: { children?: ReactNode }) {
   return (
     <div className="vacio">
-      <Inbox size={28} strokeWidth={1.5} aria-hidden="true" />
+      <CajaVacia />
       <p>{children}</p>
     </div>
   );

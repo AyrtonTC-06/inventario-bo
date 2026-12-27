@@ -1,0 +1,116 @@
+/* ============================================================
+   Ilustraciones animadas (src/shared/ilustraciones)
+   Solo se animan transform, opacity y stroke-dashoffset. Con "reducir movimiento"
+   (ver global.css) cada escena queda quieta en su estado base.
+   ============================================================ */
+
+/* Cinta: 540 = periodo del patrón de cajas; 54 = un guion + un espacio de la banda */
+.cinta__cajas { animation: cinta-avanza 12s linear infinite; }
+@keyframes cinta-avanza { to { transform: translateX(540px); } }
+.cinta__banda { animation: cinta-banda 1.2s linear infinite; }
+@keyframes cinta-banda { to { stroke-dashoffset: -54; } }
+.cinta__rodillo { animation: girar 1.2s linear infinite; }
+.cinta__haz { animation: cinta-haz 1.6s ease-in-out infinite; }
+@keyframes cinta-haz { 50% { opacity: .35; } }
+.cinta__luz { animation: cinta-haz .8s steps(2, jump-none) infinite; }
+
+/* Carretilla: ida = guarda la caja, vuelta = la retira. Las cinco animaciones comparten duración. */
+.almacen__carretilla, .almacen__horquilla, .almacen__caja-horquilla, .almacen__caja-estante, .almacen__rueda {
+  animation-duration: 13s; animation-iteration-count: infinite; animation-direction: alternate; animation-timing-function: ease-in-out;
+}
+.almacen__carretilla { transform: translateX(84px); animation-name: carretilla; }
+@keyframes carretilla {
+  0%, 4% { transform: translateX(980px); }
+  28%, 46% { transform: translateX(84px); }
+  56%, 64% { transform: translateX(0); }
+  74%, 82% { transform: translateX(84px); }
+  98%, 100% { transform: translateX(980px); }
+}
+/* La caja viaja a 428 y el estante está a 252: sube 176, con 8 de holgura al entrar */
+.almacen__horquilla { animation-name: horquilla; }
+@keyframes horquilla {
+  0%, 28% { transform: translateY(0); }
+  44%, 56% { transform: translateY(-184px); }
+  60%, 74% { transform: translateY(-176px); }
+  88%, 100% { transform: translateY(0); }
+}
+.almacen__caja-horquilla { animation-name: caja-horquilla; }
+@keyframes caja-horquilla { 0%, 60% { opacity: 1; } 60.01%, 100% { opacity: 0; } }
+.almacen__caja-estante { opacity: 0; animation-name: caja-estante; }
+@keyframes caja-estante { 0%, 60% { opacity: 0; } 60.01%, 100% { opacity: 1; } }
+.almacen__rueda { animation-name: rueda; }
+@keyframes rueda {
+  0%, 4% { transform: rotate(0); }
+  28%, 46% { transform: rotate(-2852deg); }
+  56%, 64% { transform: rotate(-3119deg); }
+  74%, 82% { transform: rotate(-2852deg); }
+  98%, 100% { transform: rotate(0); }
+}
+.almacen__baliza { animation: cinta-haz 1s ease-in-out infinite; }
+.almacen__codigo { font-family: var(--f-titulo); font-size: 13px; font-weight: 700; fill: #2b1a0f; }
+
+/* Piezas pequeñas */
+.caja-carga { display: block; width: 100%; height: auto; overflow: visible; }
+.caja-carga__producto { animation: producto-cae 1.6s ease-in-out infinite; }
+@keyframes producto-cae {
+  0% { transform: translateY(-120px); opacity: 0; }
+  10% { opacity: 1; }
+  24%, 100% { transform: none; opacity: 1; }
+}
+.caja-carga__solapa { transform-origin: 120px 84px; animation: solapa-cierra 1.6s ease-in-out infinite; }
+@keyframes solapa-cierra { 0%, 26% { transform: scaleY(1); } 40%, 92% { transform: scaleY(.04); } 100% { transform: scaleY(1); } }
+.caja-carga__cinta { transform-origin: 120px 82px; animation: cinta-cierra 1.6s ease-in-out infinite; }
+@keyframes cinta-cierra { 0%, 40% { transform: scaleY(0); } 52%, 88% { transform: scaleY(1); } 96%, 100% { transform: scaleY(0); } }
+
+.caja-vacia__etiqueta { animation: etiqueta-flota 3.2s ease-in-out infinite; }
+@keyframes etiqueta-flota { 50% { transform: translateY(-7px); } }
+
+.caja-movimiento { display: block; width: 100%; max-width: 420px; height: auto; border-radius: var(--radio-control); }
+.caja-movimiento__entra { animation: caja-entra 2.8s cubic-bezier(.3, .7, .2, 1) infinite; }
+@keyframes caja-entra {
+  0% { transform: translate(-190px, -6px); opacity: 0; }
+  12% { opacity: 1; }
+  48% { transform: translate(0, -6px); }
+  56%, 92% { transform: none; opacity: 1; }
+  100% { opacity: 0; }
+}
+.caja-movimiento__sale { animation: caja-sale 2.8s cubic-bezier(.5, 0, .6, 1) infinite; }
+@keyframes caja-sale {
+  0% { transform: none; opacity: 0; }
+  10%, 30% { transform: none; opacity: 1; }
+  38% { transform: translate(0, -6px); }
+  80% { transform: translate(-190px, -6px); opacity: 1; }
+  92%, 100% { transform: translate(-210px, -6px); opacity: 0; }
+}
+.caja-movimiento__flechas path { opacity: .3; animation: flecha 1.4s ease-in-out infinite; }
+.caja-movimiento__flechas path:nth-child(2) { animation-delay: .18s; }
+.caja-movimiento__flechas path:nth-child(3) { animation-delay: .36s; }
+.caja-movimiento__flechas--salida path:nth-child(1) { animation-delay: .36s; }
+.caja-movimiento__flechas--salida path:nth-child(3) { animation-delay: 0s; }
+@keyframes flecha { 40% { opacity: 1; } }
+
+/* Menú lateral: cinta fina por el borde y circuito en el hueco libre */
+.lateral::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; right: 3px; width: 5px;
+  background: linear-gradient(#e3b47c 40%, transparent 0) center / 1.5px 18px repeat-y, #573722; opacity: .8; animation: menu-borde 1.4s linear infinite;
+}
+@keyframes menu-borde { from { background-position: center 0, 0 0; } to { background-position: center 18px, 0 0; } }
+.menu-lineas { flex: 1 1 0; min-height: 0; display: flex; align-items: flex-end; justify-content: center; margin-inline: -.8rem; overflow: hidden; pointer-events: none; }
+.menu-lineas svg { display: block; flex: none; width: max(100%, 248px); height: auto; }
+@media (min-width: 901px) { .app--contraida .menu-lineas svg { width: 150px; } }
+.menu-lineas__flujo { animation: menu-flujo 1.4s linear infinite; }
+.menu-lineas__flujo--lento { animation-duration: 2.2s; }
+@keyframes menu-flujo { to { stroke-dashoffset: -18; } }
+.menu-lineas__caja { offset-path: path("M270 100H34Q18 100 18 116V384Q18 400 34 400H270"); offset-rotate: 0deg; offset-distance: 58%; animation: menu-viaja 22s linear infinite; }
+.menu-lineas__caja--b { offset-path: path("M-20 160H80Q96 160 96 176V190Q96 206 112 206H190Q206 206 206 222V356Q206 372 222 372H270"); offset-distance: 40%; animation-duration: 14s; }
+.menu-lineas__caja--c { offset-distance: 90%; animation-delay: -11s; }
+@keyframes menu-viaja { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.menu-lineas__pulso { opacity: .25; transform-box: fill-box; transform-origin: center; animation: menu-pulso 2.6s ease-out infinite; }
+@keyframes menu-pulso { from { transform: scale(.4); opacity: .6; } to { transform: scale(1.6); opacity: 0; } }
+.menu-lineas__baja { animation: menu-baja 6s ease-in-out infinite; }
+@keyframes menu-baja {
+  0% { transform: translateY(-46px); opacity: 0; }
+  12% { opacity: 1; }
+  35%, 88% { transform: none; opacity: 1; }
+  100% { transform: none; opacity: 0; }
+}

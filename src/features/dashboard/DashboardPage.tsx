@@ -7,7 +7,8 @@ import { useCatalogo } from "../productos/useCatalogo";
 import { inventarioApi } from "../inventario/inventarioApi";
 import { notificacionesApi } from "../notificaciones/notificacionesApi";
 import { useCarga } from "../../shared/hooks/useCarga";
-import { IlustracionInventario } from "../../shared/ui/IlustracionInventario";
+import { EscenaCinta } from "../../shared/ilustraciones/Cinta";
+import { NivelStock } from "../../shared/ui/NivelStock";
 import { Cargando } from "../../shared/ui/Cargando";
 import { Insignia } from "../../shared/ui/Insignia";
 import { formatoFechaHora } from "../../shared/utils/formato";
@@ -25,19 +26,21 @@ export default function DashboardPage() {
     <div className="pila">
       <section className="bienvenida">
         <div className="bienvenida__texto">
-          <p className="bienvenida__etiqueta">{NOMBRE_TIENDA} · {usuario.rol}</p>
+          <span className="bienvenida__tienda">{NOMBRE_TIENDA} · {usuario.rol}</span>
           <h1>Hola, {usuario.nombre.split(" ")[0]}</h1>
-          <p>Resumen del catálogo, el stock y las alertas generadas por los microservicios.</p>
+          <p>Así va tu inventario hoy: catálogo, productos por reponer y las últimas alertas.</p>
         </div>
-        <IlustracionInventario className="bienvenida__ilustracion" />
+        <EscenaCinta className="bienvenida__escena" />
       </section>
 
       <div className="tarjetas">
         {tienePermiso("producto:leer") && <TotalProductos />}
         {verInventario && <TotalBajoMinimo />}
       </div>
-      {verInventario && <ReponerPronto />}
-      {tienePermiso("notificacion:leer") && <UltimasAlertas />}
+      <div className="paneles">
+        {verInventario && <ReponerPronto />}
+        {tienePermiso("notificacion:leer") && <UltimasAlertas />}
+      </div>
     </div>
   );
 }
@@ -80,12 +83,15 @@ function ReponerPronto() {
   if (!datos || datos.length === 0) return null;
   return (
     <section className="panel">
-      <h3 className="panel__titulo"><Boxes size={18} aria-hidden="true" /> Reponer pronto</h3>
+      <h2 className="panel__titulo"><Boxes size={18} aria-hidden="true" /> Reponer pronto</h2>
       <ul className="lista-simple">
         {datos.slice(0, 8).map((i) => (
           <li key={i.id}>
             <span>{catalogo.nombreDe(i.productoId)} <small className="texto-2">{catalogo.skuDe(i.productoId)}</small></span>
-            <Insignia tono={i.cantidad === 0 ? "error" : "alerta"}>{i.cantidad} / mín. {i.stockMinimo}</Insignia>
+            <span className="lista-simple__stock">
+              <NivelStock cantidad={i.cantidad} minimo={i.stockMinimo} />
+              <Insignia tono={i.cantidad === 0 ? "error" : "alerta"}>{i.cantidad} / mín. {i.stockMinimo}</Insignia>
+            </span>
           </li>
         ))}
       </ul>
@@ -99,7 +105,7 @@ function UltimasAlertas() {
   const { datos, cargando, error } = useCarga(() => notificacionesApi.listar(1, 5));
   return (
     <section className="panel">
-      <h3 className="panel__titulo"><Bell size={18} aria-hidden="true" /> Últimas alertas</h3>
+      <h2 className="panel__titulo"><Bell size={18} aria-hidden="true" /> Últimas alertas</h2>
       {cargando && <Cargando />}
       {error && <p className="alerta alerta--error">{error}</p>}
       {datos && (datos.items.length === 0 ? <p className="texto-2">Sin alertas por ahora.</p> : (

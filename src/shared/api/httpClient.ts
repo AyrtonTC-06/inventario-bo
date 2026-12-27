@@ -35,16 +35,20 @@ export const httpEventos = new EventTarget();
  * Opciones por petición: `silenciosa` (no muestra el indicador) y `textoCarga` (ej. "Ingresando").
  */
 export const cargaGlobal = (() => {
-  const pendientes = new Map<number, string>();
+  const pendientes = new Map<number, { texto: string; inmediata: boolean }>();
+  /** Tiene prioridad la carga inmediata (cambio de sección); si no hay, la más antigua. */
+  const actual = () => { const lista = [...pendientes.values()]; return lista.find((p) => p.inmediata) ?? lista[0]; };
   let siguiente = 0;
   const eventos = new EventTarget();
   const avisar = () => eventos.dispatchEvent(new Event("cambio"));
   return {
     eventos,
-    iniciar(texto: string): number { const id = ++siguiente; pendientes.set(id, texto); avisar(); return id; },
+    /** `inmediata`: se muestra sin esperar (cambio de sección). */
+    iniciar(texto: string, inmediata = false): number { const id = ++siguiente; pendientes.set(id, { texto, inmediata }); avisar(); return id; },
     terminar(id: number): void { pendientes.delete(id); avisar(); },
     /** Texto de la petición más antigua en curso (ej. "Generando PDF" mientras trae sus datos), o null. */
-    estado: (): string | null => (pendientes.size ? pendientes.values().next().value ?? null : null),
+    estado: (): string | null => actual()?.texto ?? null,
+    esInmediata: (): boolean => actual()?.inmediata ?? false,
   };
 })();
 

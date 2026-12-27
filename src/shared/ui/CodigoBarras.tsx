@@ -1,18 +1,19 @@
-import type { ReactNode } from "react";
+// Anchos alternados barra/espacio: solo decorativo, no codifica el texto.
+const ANCHOS = [3, 1, 1, 2, 2, 1, 4, 2, 1, 1, 3, 2, 1, 3, 2, 1, 1, 2, 4, 1, 2, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 1, 4, 2, 2, 1, 1, 2, 3, 1, 1, 2, 2, 1, 3];
+const TOTAL = ANCHOS.reduce((a, b) => a + b, 0);
 
-/** Código de barras decorativo (no codificado): barras de grosor variable a partir del texto. */
-export function CodigoBarras({ codigo, className = "" }: { codigo: string; className?: string }) {
-  const barras: ReactNode[] = [];
+/** Código de barras decorativo con su texto debajo. */
+export function CodigoBarras({ codigo }: { codigo: string }) {
   let x = 0;
-  for (const [i, c] of [...codigo.repeat(2)].entries()) {
-    const grosor = 1 + (c.charCodeAt(0) + i) % 3;
-    barras.push(<rect key={i} x={x} y="0" width={grosor} height="34" />);
-    x += grosor + 1.5 + ((c.charCodeAt(0) * 7 + i) % 2);
-  }
+  const trazos = ANCHOS.map((ancho, i) => {
+    const trazo = i % 2 === 0 ? `M${x} 0h${ancho}v30h${-ancho}Z` : "";
+    x += ancho;
+    return trazo;
+  }).join("");
   return (
-    <figure className={`codigo-barras ${className}`}>
-      <svg viewBox={`0 0 ${x} 34`} preserveAspectRatio="none" aria-hidden="true">{barras}</svg>
-      <figcaption>{codigo}</figcaption>
-    </figure>
+    <span className="codigo-barras" aria-hidden="true">
+      <svg viewBox={`0 0 ${TOTAL} 30`} preserveAspectRatio="none"><path d={trazos} fill="currentColor" /></svg>
+      <small>{codigo}</small>
+    </span>
   );
 }
